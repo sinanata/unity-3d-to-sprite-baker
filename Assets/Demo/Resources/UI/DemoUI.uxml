@@ -8,7 +8,7 @@
             <ui:Label text="3D-to-Sprite Baker" class="ds-h2" />
             <ui:Label text="URP atlas baker · async GPU readback · multi-row animation" class="ds-body-2" />
             <ui:VisualElement class="demo-credits">
-                <ui:Label name="credit-steam" text="Wishlist Leap of Legends on Steam" class="demo-link" />
+                <ui:Label name="credit-steam" text="Play Leap of Legends, free on Steam" class="demo-link" />
                 <ui:Label text="·" class="demo-credit-sep" />
                 <ui:Label name="credit-kenney" text="Characters by Kenney" class="demo-link" />
             </ui:VisualElement>

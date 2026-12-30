@@ -13,9 +13,10 @@ type: software
 authors:
   - given-names: Sinan
     family-names: Ata
-    website: "https://x.com/sinanata"
+    website: "https://sinanata.com/"
+    affiliation: "Exceptionly"
 repository-code: "https://github.com/sinanata/unity-3d-to-sprite-baker"
-url: "https://sinanata.github.io/unity-3d-to-sprite-baker/"
+url: "https://exceptionly.com/open-source/unity-3d-to-sprite-baker/"
 license: MIT
 version: "0.1.0"
 date-released: "2026-05-02"

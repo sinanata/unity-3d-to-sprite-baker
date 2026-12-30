@@ -1,6 +1,7 @@
 # Unity 3D-to-Sprite Baker
 
 [![Unity](https://img.shields.io/badge/Unity-6000.0%2B-black?logo=unity&logoColor=white)](https://unity.com)
+[![By Exceptionly](https://img.shields.io/badge/by-Exceptionly-FF2A17)](https://exceptionly.com/open-source/unity-3d-to-sprite-baker/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Live demo](https://img.shields.io/badge/demo-live-22C55E)](https://sinanata.github.io/unity-3d-to-sprite-baker/)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
@@ -9,8 +10,8 @@
 Drop-in **runtime sprite-atlas baker for Unity 6 / URP**. Take any 3D animated character and bake every clip × frame into a single packed atlas at game start — orthographic capture, async GPU readback, multi-row animation, blend-shape variants, all behind a 3-line API. Then play the atlas back as a flat textured quad that shares one material across every instance. Open-sourced as part of a small giving-back set of Unity tools — alongside the [UI Toolkit design system](https://github.com/sinanata/unity-ui-toolkit-design-system), the [mesh-fracture pipeline](https://github.com/sinanata/unity-mesh-fracture), the [prefab-thumbnail renderer](https://github.com/sinanata/unity-prefab-thumbnail-renderer), and the [cross-platform build orchestrator](https://github.com/sinanata/unity-cross-platform-local-build-orchestrator).
 
 <blockquote>
-<a href="https://store.steampowered.com/app/2269500/"><img src="docs/leap-of-legends-icon.png" align="left" width="70" height="70" alt="Leap of Legends"></a>
-Built for and battle-tested in <strong><a href="https://leapoflegends.com">Leap of Legends</a></strong>, a cross-platform multiplayer game now live with full cross-play across Steam, iOS, and Android. The mobile build's lowest quality preset uses this pipeline to bake every animal-character into a sprite atlas at start, dropping the per-character GPU cost from a 60-bone skinned mesh to a flat textured quad. Play now on <a href="https://store.steampowered.com/app/2269500/">Steam</a>, the <a href="https://apps.apple.com/us/app/leap-of-legends/id6761757484">App Store</a>, and <a href="https://play.google.com/store/apps/details?id=com.exceptionly.leapoflegends">Google Play</a>.
+<a href="https://exceptionly.com/open-source/unity-3d-to-sprite-baker/"><img src="docs/exceptionly.png" align="left" width="70" height="70" hspace="12" alt="Exceptionly"></a>
+Made by <strong><a href="https://exceptionly.com/">Exceptionly</a></strong>, an indie game studio, for its own games. On phones, the lowest quality preset of <strong><a href="https://leapoflegends.com/">Leap of Legends</a></strong> (free, with cross-play on <a href="https://store.steampowered.com/app/2269500/">Steam</a>, the <a href="https://apps.apple.com/us/app/leap-of-legends/id6761757484">App Store</a> and <a href="https://play.google.com/store/apps/details?id=com.exceptionly.leapoflegends">Google Play</a>) bakes every animal into a sprite atlas with it: a flat textured quad instead of a 60-bone skinned mesh. What it does, what it doesn't and the demo, on one page: <a href="https://exceptionly.com/open-source/unity-3d-to-sprite-baker/">exceptionly.com/open-source</a>.
 </blockquote>
 
 > **Using an AI coding assistant?** This repo ships an [`AGENTS.md`](AGENTS.md) and an [`llms.txt`](llms.txt) so Copilot, Cursor, Codex, and Claude Code call `SpriteAtlasBaker` / `SpriteAtlasCache` / `AnimatedSpriteRenderer` correctly instead of guessing.
@@ -384,11 +385,14 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the PR checklist.
 
 ## Credits & support
 
-Made for **[Leap of Legends](https://leapoflegends.com)**, a cross-platform physics-heavy multiplayer game now live with cross-play on Steam, iOS, Android, and Mac. If this saved you time:
+Made by **[Exceptionly](https://exceptionly.com/)** and [Sinan Ata](https://sinanata.com/). We make games, and we [find game developers and AI engineers](https://exceptionly.com/talent/) for other teams. If this saved you time:
 
 - ⭐ Star the repo
-- 🎮 Play Leap of Legends: [Steam](https://store.steampowered.com/app/2269500/) · [App Store](https://apps.apple.com/us/app/leap-of-legends/id6761757484) · [Google Play](https://play.google.com/store/apps/details?id=com.exceptionly.leapoflegends)
+- 🎮 Play [Leap of Legends](https://leapoflegends.com/), free: [Steam](https://store.steampowered.com/app/2269500/) · [App Store](https://apps.apple.com/us/app/leap-of-legends/id6761757484) · [Google Play](https://play.google.com/store/apps/details?id=com.exceptionly.leapoflegends)
+- 🛰️ Or [Geometry TD](https://geometrytd.com/), tower defense on a starship you fly yourself: [Steam](https://store.steampowered.com/app/2451080/)
 - 🐦 Shout out [@sinanata](https://x.com/sinanata)
+
+Coming next: [City'n Stuff](https://cityandstuff.com/), a crime town in Unreal, and [How They Built the Great Wall](https://exceptionly.com/games/how-they-built-the-great-wall/), a comedy about stolen bricks. All our packages: [exceptionly.com/open-source](https://exceptionly.com/open-source/).
 
 ## Licence
 
@@ -396,6 +400,3 @@ MIT — see [LICENSE](LICENSE). Free for commercial use. No warranty.
 
 The 3D models / animations / skin textures in `Assets/Demo/Resources/Models/` are by [Kenney](https://kenney.nl) and licensed under [CC0](https://creativecommons.org/publicdomain/zero/1.0/) — see `Assets/Demo/Resources/Models/CREDITS.txt` for the per-asset attribution. The demo scene is independent of the baker; if you only want the runtime, copy `Assets/SpriteBaker/` and ignore `Assets/Demo/`.
 
----
-
-**[Leap of Legends](https://leapoflegends.com)** · physics · multiplayer · cross-platform · in development · the mobile build's lowest quality preset uses this pipeline to bake every animal-character into a sprite at start.

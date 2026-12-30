@@ -6,7 +6,17 @@
   <meta name="theme-color" content="#0B0F17">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>{{{ PRODUCT_NAME }}}</title>
+  <title>Unity 3D-to-Sprite Baker, live demo | Exceptionly</title>
+  <meta name="description" content="Turns animated 3D characters into a sprite atlas while your Unity game starts. The live 3D character on the left, the baked sprite on the right. Free, MIT.">
+  <link rel="canonical" href="https://exceptionly.com/open-source/unity-3d-to-sprite-baker/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Exceptionly">
+  <meta property="og:title" content="Unity 3D-to-Sprite Baker, live demo">
+  <meta property="og:description" content="Turns animated 3D characters into a sprite atlas while your Unity game starts. The live 3D character on the left, the baked sprite on the right. Free, MIT.">
+  <meta property="og:url" content="https://sinanata.github.io/unity-3d-to-sprite-baker/">
+  <meta property="og:image" content="https://exceptionly.com/art/card-baker.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@exceptionly">
   <style>
     * { box-sizing: border-box; }
     html, body {
@@ -144,15 +154,16 @@
 </div>
 
 <div id="loading">
-  <h1>{{{ PRODUCT_NAME }}}</h1>
+  <h1>Unity 3D-to-Sprite Baker</h1>
   <div id="loading-tagline">URP 3D-to-sprite atlas baker · async GPU readback · multi-row animation</div>
   <div id="loading-bar"><div id="loading-fill"></div></div>
   <div id="loading-pct">0%</div>
 </div>
 
 <div id="ribbon">
-  Built for <a href="https://leapoflegends.com" target="_blank" rel="noopener">Leap of Legends</a>
-  · <a href="https://github.com/sinanata/unity-3d-to-sprite-baker" target="_blank" rel="noopener">repo</a>
+  Made by <a href="https://exceptionly.com/open-source/unity-3d-to-sprite-baker/" target="_blank" rel="noopener">Exceptionly</a>
+  · used in <a href="https://leapoflegends.com/" target="_blank" rel="noopener">Leap of Legends</a>
+  · <a href="https://github.com/sinanata/unity-3d-to-sprite-baker" target="_blank" rel="noopener">GitHub</a>
 </div>
 
 <script src="Build/{{{ LOADER_FILENAME }}}"></script>
@@ -231,7 +242,7 @@
     setTimeout(() => loadingEl.remove(), 280);
   })
   .catch((message) => {
-    pctEl.textContent = "Failed to load.";
+    pctEl.textContent = "This demo needs WebGL 2.";
     pctEl.style.color = "#EF4444";
     console.error(message);
   });
