@@ -3,7 +3,7 @@
 [![Unity](https://img.shields.io/badge/Unity-6000.0%2B-black?logo=unity&logoColor=white)](https://unity.com)
 [![By Exceptionly](https://img.shields.io/badge/by-Exceptionly-FF2A17)](https://exceptionly.com/open-source/unity-3d-to-sprite-baker/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Live demo](https://img.shields.io/badge/demo-live-22C55E)](https://sinanata.github.io/unity-3d-to-sprite-baker/)
+[![Live demo](https://img.shields.io/badge/demo-live-22C55E)](https://open.exceptionly.com/unity-3d-to-sprite-baker/)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Stars](https://img.shields.io/github/stars/sinanata/unity-3d-to-sprite-baker?logo=github)](https://github.com/sinanata/unity-3d-to-sprite-baker/stargazers)
 
@@ -56,9 +56,9 @@ host.AddComponent<AnimatedSpriteRenderer>().Bind(id);
 
 ## Demo
 
-**[▶ Live WebGL preview](https://sinanata.github.io/unity-3d-to-sprite-baker/)** — four side-by-side cards, each splitting **live 3D character** (left) vs **baked sprite playback** (right). Click Idle / Run / Jump in the top bar to flip every card's animation simultaneously; tweak Frame Size / Frame Rate sliders to re-bake at different qualities and watch the atlas update.
+**[▶ Live WebGL preview](https://open.exceptionly.com/unity-3d-to-sprite-baker/)** — four side-by-side cards, each splitting **live 3D character** (left) vs **baked sprite playback** (right). Click Idle / Run / Jump in the top bar to flip every card's animation simultaneously; tweak Frame Size / Frame Rate sliders to re-bake at different qualities and watch the atlas update.
 
-[![Unity 3D-to-Sprite Baker — interactive WebGL preview. Four side-by-side cards split live 3D character (left) vs baked sprite playback (right); click Idle / Run / Jump to flip animations and drag the Frame Size / Frame Rate sliders to re-bake at different qualities.](docs/screenshots/sprite_baker_showcase.gif)](https://sinanata.github.io/unity-3d-to-sprite-baker/)
+[![Unity 3D-to-Sprite Baker — interactive WebGL preview. Four side-by-side cards split live 3D character (left) vs baked sprite playback (right); click Idle / Run / Jump to flip animations and drag the Frame Size / Frame Rate sliders to re-bake at different qualities.](docs/screenshots/sprite_baker_showcase.gif)](https://open.exceptionly.com/unity-3d-to-sprite-baker/)
 
 The repo is a complete Unity project — clone, open in Unity 6, press Play. The demo scene auto-spawns:
 

@@ -48,7 +48,7 @@ Thanks for considering a contribution. This project is small (~1.1k lines C# + ~
 
 If atlases look wrong:
 
-1. **Reproduce in one of the demos** if possible — preferably the WebGL preview at [`https://sinanata.github.io/unity-3d-to-sprite-baker/`](https://sinanata.github.io/unity-3d-to-sprite-baker/), since most platform-specific bugs show up there. If the bug only appears in your project, attach a minimal repro: prefab + scripts.
+1. **Reproduce in one of the demos** if possible — preferably the WebGL preview at [`https://open.exceptionly.com/unity-3d-to-sprite-baker/`](https://open.exceptionly.com/unity-3d-to-sprite-baker/), since most platform-specific bugs show up there. If the bug only appears in your project, attach a minimal repro: prefab + scripts.
 2. **Save the atlas.** Add a `File.WriteAllBytes("atlas.png", atlas.EncodeToPNG())` in `SpriteAtlasBaker` and attach the PNG. That separates "render is wrong" (atlas itself bad) from "playback UVs are wrong" (atlas correct, runtime renderer wrong).
 3. **Include Unity version + URP version + platform.** Both move quickly; `6000.0.x` patch releases sometimes break shader compilation. Mobile (Adreno / Mali) sometimes silently drops shader features the desktop validates. WebGL2 has its own long-tail set of cross-compiler quirks.
 4. **Screenshots for visual bugs.** Side-by-side "expected vs actual" beats words. The 4-card demo is purpose-built for this — show the live mesh next to the baked sprite playing the same row.

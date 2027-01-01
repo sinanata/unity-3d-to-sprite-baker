@@ -36,7 +36,7 @@ if (-not (Test-Path $Orch)) {
 
 & $Orch -Title       "Unity 3D-to-Sprite Baker - Demo Build" `
         -UnityMethod "SpriteBakerDemo.BuildTools.BuildCli.BuildWebGL" `
-        -LiveUrl     "https://sinanata.github.io/unity-3d-to-sprite-baker/" `
+        -LiveUrl     "https://open.exceptionly.com/unity-3d-to-sprite-baker/" `
         -RepoRoot    $RepoRoot `
         -ConfigPath  $ConfigPath `
         @args
