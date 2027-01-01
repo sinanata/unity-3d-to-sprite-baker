@@ -38,6 +38,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **`SpriteAtlasBaker` rotated capture** removed the hard-coded `Quaternion.Euler(0, 90, 0)` and now reads `req.CaptureRotation`. Existing callers depending on the implicit rotation must set `CaptureRotation = Quaternion.Euler(0, 90, 0)` explicitly to preserve their atlas, or — more likely — set the correct rotation for their actual rig orientation.
 - **Lighting** is no longer assumed from the surrounding scene. The baker spawns its own rig at the capture stage by default; `Lighting.DisableDefaultRig = true` opts out for callers staging their own lights via `PreCaptureCallback`.
 - **README.md**, **CHANGELOG.md**, **CONTRIBUTING.md** comprehensively updated to match the shipped runtime — documented the loose-clip path, the lighting rig, the capture rotation, the demo scene, the build orchestrator, the design-system submodule integration. Cross-linked the sibling unity-mesh-fracture and unity-ui-toolkit-design-system OSS repos.
+- **The live demo has a new address:** <https://open.exceptionly.com/unity-3d-to-sprite-baker/>. The old one on sinanata.github.io forwards there.
+- **The license names Exceptionly** instead of Leap of Legends, next to Sinan Ata. It is still MIT.
+- **`README.md`, `llms.txt` and the demo say who makes this package** and link to [its page](https://exceptionly.com/open-source/unity-3d-to-sprite-baker/).
 
 ### Fixed
 
