@@ -135,26 +135,39 @@ What you get on day one:
 | A prefab with a `SkinnedMeshRenderer` | Or a `MeshRenderer` for static models. Multi-renderer setups (body + head + hat) are bounds-encapsulated automatically. |
 | Either an `AnimatorController` OR an `AnimationClip[]` | Or neither for a bind-pose-only single-frame atlas. |
 
-No NuGet, no asmdef requirements, no external native libraries.
+No NuGet, no external native libraries. The code has an assembly of its own, `SpriteBaker.Runtime`. Scripts without an `.asmdef` see it by themselves. If yours have one, add a reference to it.
 
 ## Installation
 
-The repo is a complete Unity project (the demo scene above lives here), but the runtime is **one folder** you drop into `Assets/`:
+**With the Package Manager:** choose *+ > Install package from git URL* and paste this address. Paste it again to update.
+
+```
+https://github.com/sinanata/unity-3d-to-sprite-baker.git?path=/Assets/SpriteBaker
+```
+
+**Or as a folder.** The repo is a complete Unity project (the demo scene above lives here), but the runtime is **one folder** you drop into `Assets/`:
 
 ```
 your-unity-project/
 └── Assets/
     └── SpriteBaker/                      ← drop the whole folder
+        ├── package.json
         ├── Runtime/
+        │   ├── SpriteBaker.Runtime.asmdef
         │   ├── SpriteAnimRow.cs
         │   ├── SpriteBakeRequest.cs
         │   ├── BakedSpriteAtlas.cs
         │   ├── SpriteAtlasCache.cs
         │   ├── SpriteAtlasBaker.cs
         │   └── AnimatedSpriteRenderer.cs
-        ├── Resources/Shaders/
-        │   └── AtlasCutout.shader
+        ├── Editor/
+        │   ├── SpriteBaker.Editor.asmdef
+        │   └── EnsureAtlasTemplateMaterial.cs
+        ├── Resources/
+        │   ├── SpriteBakerAtlasUnlitTemplate.mat
+        │   └── Shaders/AtlasCutout.shader
         └── Demo/
+            ├── SpriteBaker.Demo.asmdef
             └── SpriteBakerDemo.cs        ← single-script "drop on a GameObject" example
 ```
 

@@ -1,0 +1,32 @@
+{
+  "name": "com.sinanata.spritebaker",
+  "version": "0.2.0",
+  "displayName": "3D-to-Sprite Baker",
+  "description": "Turns animated 3D characters into a sprite atlas when the game starts, so a slow phone draws a flat picture instead of a skinned mesh. For Unity 6 and URP.",
+  "unity": "6000.0",
+  "unityRelease": "0f1",
+  "license": "MIT",
+  "dependencies": {
+    "com.unity.modules.animation": "1.0.0",
+    "com.unity.modules.audio": "1.0.0"
+  },
+  "author": {
+    "name": "Exceptionly",
+    "url": "https://exceptionly.com/"
+  },
+  "documentationUrl": "https://github.com/sinanata/unity-3d-to-sprite-baker",
+  "changelogUrl": "https://github.com/sinanata/unity-3d-to-sprite-baker/blob/main/CHANGELOG.md",
+  "licensesUrl": "https://github.com/sinanata/unity-3d-to-sprite-baker/blob/main/LICENSE",
+  "keywords": [
+    "sprite",
+    "sprite-atlas",
+    "sprites",
+    "billboard",
+    "impostor",
+    "lod",
+    "skinned-mesh",
+    "mobile",
+    "urp",
+    "webgl"
+  ]
+}

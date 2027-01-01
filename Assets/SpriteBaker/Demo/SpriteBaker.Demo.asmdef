@@ -1,0 +1,25 @@
+{
+    "name": "SpriteBaker.Demo",
+    "rootNamespace": "SpriteBaker.Demo",
+    "references": [
+        "SpriteBaker.Runtime",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "!ENABLE_INPUT_SYSTEM || SPRITEBAKER_INPUTSYSTEM"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "1.0.0",
+            "define": "SPRITEBAKER_INPUTSYSTEM"
+        }
+    ],
+    "noEngineReferences": false
+}

@@ -78,7 +78,7 @@ string SampleAnimationTargetPath;               // e.g. "Root" for Kenney AC2
 
 ## Repository layout
 
-- `Assets/SpriteBaker/` — **the shippable tool; copy the WHOLE folder.** `Runtime/` (6 files) + `Editor/EnsureAtlasTemplateMaterial.cs` (generates the URP/Unlit template `.mat`; load-bearing for WebGL alpha-clip) + `Resources/` (`Shaders/AtlasCutout.shader` fallback + `SpriteBakerAtlasUnlitTemplate.mat`) + `Demo/SpriteBakerDemo.cs`.
+- `Assets/SpriteBaker/` — **the shippable tool; copy the WHOLE folder.** `Runtime/` (6 files) + `Editor/EnsureAtlasTemplateMaterial.cs` (generates the URP/Unlit template `.mat`; load-bearing for WebGL alpha-clip) + `Resources/` (`Shaders/AtlasCutout.shader` fallback + `SpriteBakerAtlasUnlitTemplate.mat`) + `Demo/SpriteBakerDemo.cs`. It is also the package `com.sinanata.spritebaker`: `package.json`, and one `.asmdef` each for `Runtime/`, `Editor/` and `Demo/`. `SpriteBaker.Runtime.asmdef` sets `UNITY_RENDER_PIPELINE_UNIVERSAL` when URP is installed. A new file needs its `.meta`, because Unity ignores files without one in an installed package.
 - `Assets/Demo/` — the WebGL 4-card showcase host project (live 3D vs baked sprite). Not part of the tool.
 - `Assets/Editor/`, `Assets/Settings/`, `Assets/WebGLTemplates/` — build + URP scaffolding for the demo.
 - `Tools/` — the shared build orchestrator (`Tools/.orchestrator` submodule) + a thin `Build-Demo.ps1` shim.

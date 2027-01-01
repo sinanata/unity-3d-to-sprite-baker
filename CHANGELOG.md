@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **A package for the Package Manager**, `com.sinanata.spritebaker`. `Assets/SpriteBaker/` has a `package.json` and three assemblies, `SpriteBaker.Runtime`, `SpriteBaker.Editor` and `SpriteBaker.Demo`. Copying the folder works as before. If your own scripts have an `.asmdef`, add a reference to `SpriteBaker.Runtime`.
 - **Loose-clip bake path** (`SpriteBakeRequest.Clips`). When set, the baker drives the SkinnedMeshRenderer via a `PlayableGraph` + `AnimationClipPlayable` per row instead of an `Animator`+`RuntimeAnimatorController`. Same matching rules (case-insensitive, separator-stripped clip-name lookup) so callers can swap pipelines without renaming clip references. Works for any project with bare AnimationClips — Kenney / Mixamo / asset-store packs that ship raw clips with no controller, the common case for FBX-imported animations. The original AnimatorController path stays as the alternative for projects that already have one.
 - **`CaptureRotation` field** on `SpriteBakeRequest`. Lets per-prefab orientation be specified instead of the pre-2026 hard-coded `(0, 90, 0)` rotation, which silently captured the back / side of any rig not authored facing +X. Default `Quaternion.identity` matches the prefab's authored orientation; Kenney AC2 wants `Quaternion.Euler(0, 180, 0)`; Mixamo wants identity.
 - **Capture-stage lighting rig.** `CaptureLighting` struct on `SpriteBakeRequest` configures a directional key + fill + ambient boost rig, spawned and torn down per bake. Without it, Y=2000 has no scene lights and URP/Lit characters render solid black on the offscreen capture stage. `CaptureLighting.Default` is the recommended starting point; set `DisableDefaultRig = true` and stage your own lights inside `PreCaptureCallback` for custom looks.
@@ -41,6 +42,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **The live demo has a new address:** <https://open.exceptionly.com/unity-3d-to-sprite-baker/>. The old one on sinanata.github.io forwards there.
 - **The license names Exceptionly** instead of Leap of Legends, next to Sinan Ata. It is still MIT.
 - **`README.md`, `llms.txt` and the demo say who makes this package** and link to [its page](https://exceptionly.com/open-source/unity-3d-to-sprite-baker/).
+- **The URP code is switched on.** `SingleCameraRequest`, `UniversalAdditionalLightData` and the post-processing switch stand behind `UNITY_RENDER_PIPELINE_UNIVERSAL`, and nothing had ever set that. `SpriteBaker.Runtime.asmdef` now does when URP is installed.
+- **No second template material.** `EnsureAtlasTemplateMaterial` leaves `Assets/` alone when the template comes with the installed package.
 
 ### Fixed
 

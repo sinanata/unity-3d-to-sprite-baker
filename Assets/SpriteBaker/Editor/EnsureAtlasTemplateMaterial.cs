@@ -53,7 +53,9 @@ namespace SpriteBaker.EditorTools
 
         public static void EnsureExists()
         {
-            if (File.Exists(TEMPLATE_ASSET_PATH)) return;
+            // Installed with the Package Manager, the template comes along inside the
+            // package. A second one in Assets/ would have the same Resources name.
+            if (File.Exists(TEMPLATE_ASSET_PATH) || Resources.Load<Material>(TEMPLATE_RESOURCE_NAME) != null) return;
 
             var shader = Shader.Find(URP_UNLIT_SHADER);
             if (shader == null)
