@@ -7,7 +7,7 @@ abstract: >-
   game start via an offscreen orthographic camera and async GPU readback, then
   play the atlas back as a flat textured quad that shares one material across
   every instance. Supports multi-row animation, blend-shape variants, and
-  multi-angle turntables. Battle-tested in the shipping cross-platform game
+  multi-angle turntables. Taken out of the released cross-platform game
   Leap of Legends.
 type: software
 authors:

@@ -1,6 +1,6 @@
 # Unity 3D-to-Sprite Baker
 
-> Drop-in runtime sprite-atlas baker for Unity 6 + URP. Take any 3D animated character and bake every clip × frame into a single packed Texture2D atlas at game start — orthographic offscreen capture, async GPU readback, multi-row animation, blend-shape variants, multi-angle turntables — then play it back as a flat textured quad that shares one material across every instance. Namespace `SpriteBaker`, MIT licensed. Battle-tested in the shipping cross-platform game Leap of Legends.
+> Drop-in runtime sprite-atlas baker for Unity 6 + URP. Take any 3D animated character and bake every clip × frame into a single packed Texture2D atlas at game start — orthographic offscreen capture, async GPU readback, multi-row animation, blend-shape variants, multi-angle turntables — then play it back as a flat textured quad that shares one material across every instance. Namespace `SpriteBaker`, MIT licensed. Taken out of the released cross-platform game Leap of Legends.
 
 Needs Unity 6 (6000.x or newer) and URP. Baking is a runtime, async, coroutine-driven process (one frame captured per Unity frame) — not editor-only, not synchronous. Enqueue with `SpriteAtlasBaker.Instance.Enqueue`, read with `SpriteAtlasCache.TryGet`, play with `AnimatedSpriteRenderer.Bind`. The playback material is URP/Unlit from a template `.mat` (not the bundled AtlasCutout shader — a custom URP shader compiled at runtime renders black on WebGL2), so copy the whole `Assets/SpriteBaker/` folder including `Editor/` and the `.mat`.
 
@@ -27,4 +27,4 @@ Needs Unity 6 (6000.x or newer) and URP. Baking is a runtime, async, coroutine-d
 ## Who makes it
 - [Exceptionly](https://exceptionly.com/open-source/unity-3d-to-sprite-baker/): the indie game studio behind this package. The page says in short what it does and what it doesn't, and runs the demo.
 - [Sinan Ata](https://sinanata.com/): its author, founder of Exceptionly.
-- [Leap of Legends](https://leapoflegends.com): the shipping cross-platform game this was built for and is battle-tested in.
+- [Leap of Legends](https://leapoflegends.com): the released cross-platform game this was taken out of. The game has its own version of the code.

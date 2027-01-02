@@ -11,7 +11,7 @@ Drop-in **runtime sprite-atlas baker for Unity 6 / URP**. Take any 3D animated c
 
 <blockquote>
 <a href="https://exceptionly.com/open-source/unity-3d-to-sprite-baker/"><img src="docs/exceptionly.png" align="left" width="70" height="70" hspace="12" alt="Exceptionly"></a>
-Made by <strong><a href="https://exceptionly.com/">Exceptionly</a></strong>, an indie game studio, for its own games. On phones, the lowest quality preset of <strong><a href="https://leapoflegends.com/">Leap of Legends</a></strong> (free, with cross-play on <a href="https://store.steampowered.com/app/2269500/">Steam</a>, the <a href="https://apps.apple.com/us/app/leap-of-legends/id6761757484">App Store</a> and <a href="https://play.google.com/store/apps/details?id=com.exceptionly.leapoflegends">Google Play</a>) bakes every animal into a sprite atlas with it: a flat textured quad instead of a 60-bone skinned mesh. What it does, what it doesn't and the demo, on one page: <a href="https://exceptionly.com/open-source/unity-3d-to-sprite-baker/">exceptionly.com/open-source</a>.
+Made by <strong><a href="https://exceptionly.com/">Exceptionly</a></strong>, an indie game studio, for its own games. It comes out of <strong><a href="https://leapoflegends.com/">Leap of Legends</a></strong> (free, with cross-play on <a href="https://store.steampowered.com/app/2269500/">Steam</a>, the <a href="https://apps.apple.com/us/app/leap-of-legends/id6761757484">App Store</a> and <a href="https://play.google.com/store/apps/details?id=com.exceptionly.leapoflegends">Google Play</a>), which draws its animals as sprites this way at its lowest quality setting: a flat textured quad instead of a skinned mesh. What it does, what it doesn't and the demo, on one page: <a href="https://exceptionly.com/open-source/unity-3d-to-sprite-baker/">exceptionly.com/open-source</a>.
 </blockquote>
 
 > **Using an AI coding assistant?** This repo ships an [`AGENTS.md`](AGENTS.md) and an [`llms.txt`](llms.txt) so Copilot, Cursor, Codex, and Claude Code call `SpriteAtlasBaker` / `SpriteAtlasCache` / `AnimatedSpriteRenderer` correctly instead of guessing.
@@ -149,7 +149,9 @@ No NuGet, no external native libraries. The code has an assembly of its own, `Sp
 
 ## Installation
 
-**With the Package Manager:** choose *+ > Install package from git URL* and paste this address. Paste it again to update.
+**From [OpenUPM](https://openupm.com/packages/com.sinanata.spritebaker/):** `openupm add com.sinanata.spritebaker`. New versions then show up in the Package Manager. Its page also has the way without the command line.
+
+**From its Git address:** in the Package Manager, choose *+ > Install package from git URL* and paste this. Paste it again to update.
 
 ```
 https://github.com/sinanata/unity-3d-to-sprite-baker.git?path=/Assets/SpriteBaker

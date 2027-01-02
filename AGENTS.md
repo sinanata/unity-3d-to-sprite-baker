@@ -4,7 +4,7 @@ Guidance for AI coding agents (Codex, Cursor, GitHub Copilot, Claude Code, Winds
 
 ## What this project is
 
-A drop-in **runtime sprite-atlas baker for Unity 6 + URP**. It takes any 3D animated character prefab and, at game start, captures every requested clip × frame into a single packed `Texture2D` atlas via an offscreen orthographic camera + async GPU readback — then plays the atlas back as a flat textured quad that shares one material across every instance. The runtime is six C# files under `Assets/SpriteBaker/Runtime/`. Namespace: `SpriteBaker`. License: MIT. Battle-tested in Leap of Legends, whose lowest mobile quality preset bakes every character to a sprite at start (a 60-bone skinned mesh → one flat quad).
+A drop-in **runtime sprite-atlas baker for Unity 6 + URP**. It takes any 3D animated character prefab and, at game start, captures every requested clip × frame into a single packed `Texture2D` atlas via an offscreen orthographic camera + async GPU readback — then plays the atlas back as a flat textured quad that shares one material across every instance. The runtime is six C# files under `Assets/SpriteBaker/Runtime/`. Namespace: `SpriteBaker`. License: MIT. Taken out of Leap of Legends, a released cross-platform game that draws its characters as sprites this way at its lowest quality setting. The game has its own version of the code.
 
 ## Golden rules (do not violate)
 
