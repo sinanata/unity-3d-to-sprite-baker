@@ -126,6 +126,8 @@ What that saves, measured with the demo's character (45 bones, 1,604 triangles, 
 
 It costs memory instead: this character standing, running and jumping at 128 px is 2.4 MB from one side and 19.5 MB from eight.
 
+When that's worth it, and six ways to get it wrong: [45 bones on a slow phone: when a character should be a sprite](https://exceptionly.com/blog/unity-skinned-mesh-or-sprite/).
+
 What you get on day one:
 
 - **Render once, play many.** One bake per (character, skin, hat) combo. Hundreds of identical sprites on screen share one Texture2D + one material — SRP Batcher kicks in trivially.
