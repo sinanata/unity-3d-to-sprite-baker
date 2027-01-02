@@ -35,6 +35,11 @@ namespace SpriteBakerDemo.BuildTools
                 PlayerSettings.WebGL.decompressionFallback = true;
                 PlayerSettings.WebGL.template              = "PROJECT:SpriteBakerDemo";
 
+                // Every build gets file names of its own. With the same names again,
+                // a browser that still has the old engine in its cache puts it
+                // together with the new data, and the demo doesn't start.
+                PlayerSettings.WebGL.nameFilesAsHashes     = true;
+
                 // Full WebGL exception support with stack traces. Default
                 // is ExplicitlyThrownExceptionsOnly which strips implicit
                 // native NREs (e.g. Animator.Play on a null controller),

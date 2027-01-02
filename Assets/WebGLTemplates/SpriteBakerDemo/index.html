@@ -242,7 +242,8 @@
     setTimeout(() => loadingEl.remove(), 280);
   })
   .catch((message) => {
-    pctEl.textContent = "This demo needs WebGL 2.";
+    const webgl2 = document.createElement("canvas").getContext("webgl2");
+    pctEl.textContent = webgl2 ? "It didn't start. Please load the page again." : "This demo needs WebGL 2.";
     pctEl.style.color = "#EF4444";
     console.error(message);
   });

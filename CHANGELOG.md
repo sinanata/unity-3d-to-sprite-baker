@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - **The mouse wheel zooms in the demo.** One notch moved the camera by a hundredth of what it should. The Input System counts a notch as 1 these days, on every platform; on Windows it used to be 120.
+- **An update can't break the demo any more for somebody who has just seen the old one.** Their browser put the old engine from its cache together with the new data, and the demo didn't start. Every build gets file names of its own now. And it says that WebGL 2 is missing only if it is.
 
 ## [0.2.0] - 2027-01-02
 
