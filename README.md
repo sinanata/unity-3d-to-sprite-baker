@@ -112,9 +112,19 @@ copy Tools\Build\config.example.json Tools\Build\config.local.json
 
 ## Why this exists
 
-3D characters in Unity bring real costs: skinning compute, bone-matrix uploads, multi-pass lighting on every fragment, shadow casts. On mobile, even modest characters can eat 10–15% of frame time per visible instance. The traditional fix is "ship 2D sprites instead", but then you give up your 3D pipeline — every animation update means re-exporting sprites from Maya / Blender, every art revision is a manual re-bake.
+3D characters in Unity bring real costs: every frame, each bone moves, each corner of the skin follows its bones, and then it gets lit and drawn. For one character that's nothing. For a crowd on a slow phone it's the whole frame. The traditional fix is "ship 2D sprites instead", but then you give up your 3D pipeline — every animation update means re-exporting sprites from Maya / Blender, every art revision is a manual re-bake.
 
-This pipeline keeps your 3D pipeline AND gives you sprites. At game start (or quality-setting change), the baker captures every requested clip × frame into a single atlas. Runtime swaps the SkinnedMeshRenderer for a flat quad reading UVs out of the atlas — same world position, same animations, ~5% the GPU cost.
+This pipeline keeps your 3D pipeline AND gives you sprites. At game start (or quality-setting change), the baker captures every requested clip × frame into a single atlas. Runtime swaps the SkinnedMeshRenderer for a flat quad reading UVs out of the atlas — same world position, same animations, and a flat quad instead of a skinned mesh.
+
+What that saves, measured with the demo's character (45 bones, 1,604 triangles, running) in a web build in Chrome. It's the processor's time for each frame, without the graphics chip, on top of an empty scene. Chrome can slow the processor down six times to imitate a cheap phone:
+
+| Characters | Bones | Sprites | Bones, six times slower | Sprites, six times slower |
+| --- | --- | --- | --- | --- |
+| 50 | 0.9 ms | under 0.1 ms | 7.8 ms | 0.4 ms |
+| 100 | 1.9 ms | under 0.1 ms | 14.8 ms | 0.8 ms |
+| 200 | 3.9 ms | 0.2 ms | 30.4 ms | 1.4 ms |
+
+It costs memory instead: this character standing, running and jumping at 128 px is 2.4 MB from one side and 19.5 MB from eight.
 
 What you get on day one:
 
@@ -130,8 +140,8 @@ What you get on day one:
 
 | Requirement | Notes |
 | --- | --- |
-| **Unity 6** (6000.x or newer) | Tested on 6000.0 and 6000.3. Should work on 2022.3 LTS — `AsyncGPUReadback` is older. |
-| **URP** (Universal Render Pipeline) | The bundled `AtlasCutout.shader` targets URP. Built-in / HDRP work; you'll just need to author your own atlas shader (the C# is pipeline-agnostic). |
+| **Unity 6** (6000.x or newer) | Tested in 6000.3.8f1 and 6000.6.7f1. Written for 6000.0 and later. |
+| **URP** (Universal Render Pipeline) | The sprites are drawn with URP/Unlit, from a template material in `Resources/`. Built-in / HDRP need a playback material of your own (the C# is pipeline-agnostic). |
 | A prefab with a `SkinnedMeshRenderer` | Or a `MeshRenderer` for static models. Multi-renderer setups (body + head + hat) are bounds-encapsulated automatically. |
 | Either an `AnimatorController` OR an `AnimationClip[]` | Or neither for a bind-pose-only single-frame atlas. |
 
@@ -188,7 +198,7 @@ git submodule add https://github.com/sinanata/unity-3d-to-sprite-baker Assets/Sp
 # Symlink or copy Assets/SpriteBaker-src/Assets/SpriteBaker → Assets/SpriteBaker
 ```
 
-Unity reimports automatically — the AtlasCutout shader compiles on first import and the rest is pure C# with zero `.mat` GUIDs to migrate.
+Unity reimports automatically. Next to the C# there is one template material and one fallback shader, both in `Resources/`.
 
 ## Quick start
 
@@ -328,7 +338,8 @@ BakedSpriteAtlas.cs               ← result struct (texture + material + per-ro
 SpriteBakeRequest.cs              ← input struct
 SpriteAnimRow.cs                  ← per-row spec (clip name, loop, blend shapes)
 AnimatedSpriteRenderer.cs         ← runtime playback — meshfilter + meshrenderer + UV ticker
-AtlasCutout.shader                ← URP alpha-cutout shader for the atlas material
+SpriteBakerAtlasUnlitTemplate.mat ← URP/Unlit with alpha clipping, the template of every atlas material
+AtlasCutout.shader                ← fallback when URP/Unlit can't be found
 ```
 
 The bake pipeline:
@@ -342,18 +353,18 @@ The bake pipeline:
 7. **For each row:**
    - Apply blend-shape weights.
    - Step the animator (or graph) through `frameCount = clip.length × frameRate` normalised times.
-   - For each frame, `cam.Render()` and `AsyncGPUReadback.Request`.
+   - For each frame, render the camera and call `AsyncGPUReadback.Request`.
    - Drain completed readbacks into the atlas's pixel buffer.
 8. **Finalise** the atlas, build the shared material, store in `SpriteAtlasCache`, restore the previous ambient/light/RT state.
 
-The whole pipeline yields back to Unity between every frame capture so the animator finishes re-skinning before the camera renders. Without that yield, every captured frame would show the same pose — `animator.Play(clip, time)` doesn't re-skin within a single Unity frame.
+Between a pose and its picture, the pipeline waits until Unity has drawn a frame, because that's when the skin follows the bones. Without that wait, every picture would show the same pose — `animator.Play(clip, time)` doesn't re-skin within a single Unity frame. It also holds when your game draws only some of its frames to save battery (`OnDemandRendering`).
 
 ## What makes this robust
 
 - **Origin-aligned quads, not bounds-aligned.** The playback quad's bottom edge sits at the model's pivot, so a 3D-rendered character at (0, 0, 0) and a sprite-rendered character at (0, 0, 0) overlay perfectly. This is non-obvious — most "render to texture" pipelines crop to bounds, which makes feet float when you swap to a sprite. The 4-card demo's left/right halves prove the parity at a glance.
 - **Two animation pipelines.** AnimatorController (Animator.Play with state-name lookup) AND PlayableGraph + AnimationClipPlayable (per-row playable, manual time stepping). Same `FrameSampler` interface drives the bake loop; pick whichever fits your project. Loose-clip is the more portable demonstration — works for FBXes from Kenney / Mixamo / any asset pack that ships raw clips with no controller.
 - **Async GPU readback pipelined over 3 frames.** Without it, each captured frame's `ReadPixels` stalls 7–30 ms on iOS Metal. With it, the per-frame stall is dominated by the animator update.
-- **Animator step yields per frame.** `Play(clip, time) + Update(0)` doesn't re-skin within a single Unity frame. Every captured frame requires one `yield return null` between them or every captured frame shows the same pose. This bug is silent — atlases look "almost right" with maybe one frame's animation captured.
+- **Animator step yields per frame.** `Play(clip, time) + Update(0)` doesn't re-skin within a single Unity frame. Every captured frame has to wait for a drawn frame, or all of them show the same pose. This bug is silent — atlases look "almost right" with maybe one frame's animation captured.
 - **Configurable capture rotation.** Kenney AC2 ships facing -Z; Mixamo characters face +Z; asset-store packs vary. The `CaptureRotation` field on the request lets per-prefab orientation be specified instead of being baked into the baker code. The pre-2026 hard-coded `(0, 90, 0)` happened to work for one orientation and silently captured the back / side of any other.
 - **Capture-stage lighting rig.** Y=2000 is far from any scene light; without an explicit rig URP/Lit characters render solid black on the offscreen stage. The default rig (key + fill + ambient boost) is spawned and torn down per bake; callers can disable it via `Lighting.DisableDefaultRig` and stage their own lights in `PreCaptureCallback`.
 - **Format selection via `SystemInfo.GetCompatibleFormat`.** RGBA32 maps to formats some mobile drivers reject for ReadPixels; this picks a format that works.
@@ -363,7 +374,7 @@ The whole pipeline yields back to Unity between every frame capture so the anima
 - **Bind-state reset on re-bake.** `AnimatedSpriteRenderer.Bind(newKey)` resets `hasAtlas` so a quality-change re-bake doesn't leave the renderer pointing at the previous (now-destroyed) atlas — sampling garbage memory.
 - **Pre-bind row request preserved.** `SetRow(r)` before the atlas binds is remembered, so gameplay code that calls `Bind()` then immediately `SetRow(Run)` doesn't briefly show row 0 (Idle) before snapping to Run.
 
-The whole runtime is ~1.1k lines of C# (`SpriteAtlasBaker` + `FragmentCache` siblings + `AnimatedSpriteRenderer`) + ~60 lines of HLSL — small enough to read in one sitting. Half of the comments are documentation of the trade-offs.
+The whole runtime is ~1.4k lines of C# (`SpriteAtlasBaker` + its cache and requests + `AnimatedSpriteRenderer`) — small enough to read in one sitting. Half of the comments are documentation of the trade-offs.
 
 ## Tuning notes
 
@@ -381,7 +392,7 @@ The whole runtime is ~1.1k lines of C# (`SpriteAtlasBaker` + `FragmentCache` sib
 - **Per-bone procedural animation.** The atlas captures a clip; if your character's hat tracks the cursor or the sprite's eyes follow another object, the baked frames don't move. Sprite playback is "play recorded animation forward", not "rerun the animator with new bone poses".
 - **Lots of cosmetic combinations.** Each (character, skin, hat) combo is a separate atlas. With 10 characters × 8 skins × 5 hats = 400 atlases at 128² each that's ~800 MB. The pipeline scales to tens of combos cleanly; hundreds need a different approach (instanced sprite ID arrays, sprite atlas atlases).
 - **Heavy GPU effects baked in.** The capture camera disables URP post-FX explicitly. If you want bloom / outline / colour grading in the atlas, build a Volume around the capture origin or pre-rig your post-FX inside `PreCaptureCallback`.
-- **Complex shader networks.** `AtlasCutout` is alpha-cutout only — no recolouring, palette swaps, or 2-tone effects. Fork the shader and the SpriteBaker code only reads `_MainTex` / `_Cutoff`.
+- **Complex shader networks.** The playback material is URP/Unlit with alpha clipping — no recolouring, palette swaps, or 2-tone effects. For those, make your own material in `SpriteAtlasBaker.CreateAtlasPlaybackMaterial`.
 
 ## Contributing
 
@@ -391,7 +402,7 @@ Areas where help is especially useful:
 
 - **Editor tool** that runs `BakeOne` once and writes the atlas + metadata as a `.asset` for source-control. Eliminates the runtime bake when your character roster is fixed.
 - **Compute-shader composition** — bake into a single bigger atlas across N characters, indexed via a SpriteSheet ID array, for a single draw call across all sprite instances on screen.
-- **Built-in pipeline shader.** The C# is pipeline-agnostic, but the bundled `AtlasCutout.shader` is URP only.
+- **Built-in pipeline shader.** The C# is pipeline-agnostic, but the playback material and the fallback shader are URP only.
 - **Unit tests** for `SpriteAtlasBaker` — feed a mock controller / clip set + simple cube prefab and verify the atlas dimensions / per-row frame counts come out right.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the PR checklist.

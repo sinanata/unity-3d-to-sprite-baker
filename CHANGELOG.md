@@ -44,6 +44,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **`README.md`, `llms.txt` and the demo say who makes this package** and link to [its page](https://exceptionly.com/open-source/unity-3d-to-sprite-baker/).
 - **The URP code is switched on.** `SingleCameraRequest`, `UniversalAdditionalLightData` and the post-processing switch stand behind `UNITY_RENDER_PIPELINE_UNIVERSAL`, and nothing had ever set that. `SpriteBaker.Runtime.asmdef` now does when URP is installed.
 - **No second template material.** `EnsureAtlasTemplateMaterial` leaves `Assets/` alone when the template comes with the installed package.
+- **A sprite writes its texture coordinates only when its picture changes.** It did that in every frame, for a picture that changes 12 times a second. Two hundred sprites, on a processor slowed down six times: 1.4 ms a frame instead of 3.0.
+- **A bake makes no garbage the size of its atlas.** It cleared the atlas through an array of the same size, 20 MB for eight sides at 128 px, and copied every frame through another one. Both happen in the texture's own memory now. The pictures are the same.
+- **The README says how the sprites are drawn today:** with URP/Unlit from the template material. `AtlasCutout.shader` is only the fallback.
+- **The README says what sprites save, measured.** It had claimed 10 to 15% of a frame for each 3D character. For the demo's character it's about 1%, on a processor slowed down to a cheap phone.
 
 ### Fixed
 
@@ -51,6 +55,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Solid black baked frames** when the source rig used URP/Lit and the bake was the only thing in the offscreen scene. The Y=2000 capture stage is far from any scene light, so URP/Lit's lambertian term saw only the default ambient (very dark grey on a fresh project). Fix: capture-stage lighting rig spawned per bake (key + fill + ambient boost), torn down at the end. `Lighting.DisableDefaultRig = true` reverts to the old behaviour for callers who stage their own lights.
 - **Re-bake left renderer pointing at destroyed atlas.** When `AnimatedSpriteRenderer.Bind(newKey)` was called after a quality-change `SpriteAtlasCache.Evict`, the renderer's `hasAtlas` flag stayed true (from the previous bake) — `Update`'s pre-check skipped `TryBindAtlas`, the renderer kept sampling the old (now destroyed) Texture2D, and frames showed garbage memory. Fix: `Bind` now resets `hasAtlas = false`.
 - **`SetRow(r)` before atlas binds was lost.** Gameplay code that called `renderer.Bind(key)` then `renderer.SetRow(Run)` immediately would silently fall back to row 0 (Idle) on the first frame after the bake completed, then snap to Run on the next frame. Fix: `SetRow` now writes `currentRow` even when `!hasAtlas`, so the eventual `TryBindAtlas` lands at the requested row.
+- **A bake lit your whole scene.** Its two lights and its ambient light stayed on from the first picture to the last, and a directional light shines on everything, however far away it stands. They are on for each shot only.
+- **Repeated poses in a game that skips frames.** If it draws only every third frame to save battery (`OnDemandRendering`), two of three pictures showed the pose of the one before. Unity moves a skin along with its bones when it draws a frame. The bake waits for one that is drawn now.
 
 ## [0.1.0] - 2026-05-02
 

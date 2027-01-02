@@ -40,6 +40,11 @@ namespace SpriteBaker
         private Vector2[] uvBuffer = new Vector2[4];
         private float frameU, frameV;
 
+        // What the quad shows now, so that it isn't written again while the
+        // picture stays the same. At 12 pictures a second that's four frames
+        // out of five.
+        private (int frame, int textureRow, bool right) shown = (-1, -1, false);
+
         /// <summary>
         /// Set up the quad and try to bind to the atlas. If the atlas isn't
         /// yet baked, the renderer stays hidden and re-checks every frame
@@ -191,6 +196,7 @@ namespace SpriteBaker
             frameV = 1f / textureRows;
 
             hasAtlas = true;
+            shown = (-1, -1, false);
 
             if (hasPendingYaw)
             {
@@ -226,9 +232,12 @@ namespace SpriteBaker
 
         private void UpdateUVs()
         {
+            int textureRow = currentRow * yawCount + yawIndex;
+            if (shown == (currentFrame, textureRow, facingRight)) return;
+            shown = (currentFrame, textureRow, facingRight);
+
             float u0 = currentFrame * frameU;
             float u1 = u0 + frameU;
-            int textureRow = currentRow * yawCount + yawIndex;
             float v0 = textureRow * frameV;
             float v1 = v0 + frameV;
 

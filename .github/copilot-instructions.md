@@ -6,7 +6,7 @@ The rules that matter most:
 
 - **Baking is runtime + async (coroutine), one frame per Unity frame — not editor-only, not synchronous.** Enqueue with `SpriteAtlasBaker.Instance.Enqueue`, then read with `SpriteAtlasCache.TryGet` / `IsReady`, or `AnimatedSpriteRenderer.Bind(key)` early (it waits for the bake).
 - **The playback material is URP/Unlit from `Resources/SpriteBakerAtlasUnlitTemplate.mat`, NOT the `AtlasCutout.shader`.** Don't swap in `new Material(Shader.Find("SpriteBaker/AtlasCutout"))` — a custom URP shader compiled at runtime renders black on WebGL2. Copy the whole `Assets/SpriteBaker/` folder (including `Editor/` and the `.mat`).
-- **Render with URP's `SingleCameraRequest`, not `Camera.Render()`** (a no-op on WebGL2 URP), and always stage the capture light rig — a URP/Lit character at the (2000, 2000, 0) capture origin renders black without it.
+- **Render with URP's `SingleCameraRequest`**, its own way to render one camera outside its loop, and always stage the capture light rig — a URP/Lit character at the (2000, 2000, 0) capture origin renders black without it.
 - **`CaptureRotation` composes onto the authored rotation** (Kenney AC2 = `Euler(0,180,0)`); set `SampleAnimationTargetPath` for child-relative rigs.
-- **Keep the per-frame `yield return null` in the bake loop** — without it every captured frame shows the same pose.
+- **Keep the wait for a drawn frame between each pose and its picture** — without it every captured frame shows the same pose.
 - **No `using LeapOfLegends.*`.** Runtime code lives in the `SpriteBaker` namespace; demo code under `SpriteBaker.Demo`.

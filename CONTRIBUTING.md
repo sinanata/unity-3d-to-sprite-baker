@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for considering a contribution. This project is small (~1.1k lines C# + ~60 lines HLSL) and intentionally so — every line earns its keep against the demo, against the live game, or against a Unity quirk worth documenting. Read the existing files before adding new ones; half of the comments are documentation.
+Thanks for considering a contribution. This project is small (~1.4k lines of C# and one small fallback shader) and intentionally so — every line earns its keep against the demo, against the live game, or against a Unity quirk worth documenting. Read the existing files before adding new ones; half of the comments are documentation.
 
 ## Ground rules
 
@@ -18,7 +18,7 @@ Thanks for considering a contribution. This project is small (~1.1k lines C# + ~
 | Change cache lifecycle, evict on quality change | `Assets/SpriteBaker/Runtime/SpriteAtlasCache.cs` |
 | Adjust runtime playback (UV update, facing flip, frame timing) | `Assets/SpriteBaker/Runtime/AnimatedSpriteRenderer.cs` |
 | Add a new request field (e.g. exposure, post-FX volume) | `Assets/SpriteBaker/Runtime/SpriteBakeRequest.cs` + plumbing in `SpriteAtlasBaker` |
-| Edit the atlas shader | `Assets/SpriteBaker/Resources/Shaders/AtlasCutout.shader` |
+| Change how the sprites are drawn | `SpriteAtlasBaker.CreateAtlasPlaybackMaterial`, and `Assets/SpriteBaker/Resources/SpriteBakerAtlasUnlitTemplate.mat` |
 | Update the simple "drop-on-GameObject" demo | `Assets/SpriteBaker/Demo/SpriteBakerDemo.cs` |
 | Update the WebGL preview demo | `Assets/Demo/Runtime/` (`DemoBootstrap`, `DemoCharacterCatalog`, `DemoCharacterCard`, `DemoUI`, `MaterialFactory`) |
 | Adjust the Kenney importer / controller builder | `Assets/Demo/Editor/DemoModelImporter.cs`, `Assets/Demo/Editor/KenneyControllerBuilder.cs` |

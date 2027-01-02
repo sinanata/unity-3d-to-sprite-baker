@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Collections;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
@@ -206,15 +207,10 @@ namespace SpriteBaker
             // as black silhouette without an explicit rig.
             var lighting = NormalizeLighting(req.Lighting);
             GameObject lightRigGO = null;
-            float originalAmbientIntensity = RenderSettings.ambientIntensity;
-            Color   originalAmbientColor   = RenderSettings.ambientLight;
-            AmbientMode originalAmbientMode = RenderSettings.ambientMode;
             if (!lighting.DisableDefaultRig)
             {
                 lightRigGO = BuildLightRig(capturePos, lighting);
-                RenderSettings.ambientMode      = AmbientMode.Flat;
-                RenderSettings.ambientLight     = new Color(0.5f, 0.5f, 0.5f, 1f);
-                RenderSettings.ambientIntensity = lighting.AmbientIntensity;
+                lightRigGO.SetActive(false); // RenderLit switches it on for each shot
             }
 
             var camGO = new GameObject("[SpriteCaptureCamera]");
@@ -290,7 +286,7 @@ namespace SpriteBaker
             atlas.wrapMode = TextureWrapMode.Clamp;
 
             // Pre-clear so unused row/column areas don't pick up RT garbage.
-            atlas.SetPixels32(new Color32[atlasW * atlasH]);
+            Clear(atlas);
 
             // Async GPU readback — pose+render frame N, collect frame N-2.
             // Cuts the per-frame stall from 7–30 ms (sync ReadPixels) to
@@ -302,7 +298,6 @@ namespace SpriteBaker
             // so WebGL completes the readbacks naturally over the next few
             // frames.
             var pendingReadbacks = new Queue<(int dstX, int dstY, AsyncGPUReadbackRequest req)>();
-            var pixelBuffer = new Color32[px * px];
 
             var smr = model.GetComponentInChildren<SkinnedMeshRenderer>();
 
@@ -341,8 +336,18 @@ namespace SpriteBaker
 
                         // Yield so Unity propagates bone transforms through
                         // the skinning pipeline (LateUpdate). Without this
-                        // every captured frame holds the same pose.
-                        yield return null;
+                        // every captured frame holds the same pose. It does
+                        // that when it draws a frame, so if your game skips
+                        // some to save battery (OnDemandRendering), wait for
+                        // one that is drawn. And collect in every frame: a
+                        // readback keeps its data for a single one.
+                        bool drawn;
+                        do
+                        {
+                            drawn = OnDemandRendering.willCurrentFrameRender;
+                            yield return null;
+                            DrainReady(pendingReadbacks, atlas, px);
+                        } while (!drawn);
 
                         req.PerFrameCallback?.Invoke(model);
 
@@ -362,14 +367,13 @@ namespace SpriteBaker
                         if (animator != null && animator.runtimeAnimatorController != null)
                             animator.Update(0f);
 
-                        RenderBakeCamera(cam, rt);
+                        RenderLit(cam, rt, lightRigGO, lighting);
 
                         int textureRow = rowSpec.Row * yawCount + yIdx;
                         int dstX = f * px;
                         int dstY = textureRow * px;
                         var rb = AsyncGPUReadback.Request(rt, 0);
                         pendingReadbacks.Enqueue((dstX, dstY, rb));
-                        DrainReady(pendingReadbacks, atlas, px, pixelBuffer);
                     }
 
                     ApplyBlendShapes(smr, rowSpec.BlendShapes, weight: false);
@@ -387,7 +391,7 @@ namespace SpriteBaker
                     yield return null;
                     continue;
                 }
-                DrainReady(pendingReadbacks, atlas, px, pixelBuffer);
+                DrainReady(pendingReadbacks, atlas, px);
             }
 
             atlas.Apply(false, true); // makeNoLongerReadable: drop the CPU copy
@@ -397,9 +401,6 @@ namespace SpriteBaker
             Destroy(camGO);
             sampler.Dispose();
             if (lightRigGO != null) Destroy(lightRigGO);
-            RenderSettings.ambientIntensity = originalAmbientIntensity;
-            RenderSettings.ambientLight     = originalAmbientColor;
-            RenderSettings.ambientMode      = originalAmbientMode;
             Destroy(model);
 
             var material = CreateAtlasPlaybackMaterial(atlas);
@@ -509,17 +510,36 @@ namespace SpriteBaker
             return mat;
         }
 
-        // URP's officially-supported synchronous render-to-texture entry
-        // point. Camera.Render() is NOT supported on URP — on Windows
-        // editor / D3D11 it happens to work via a legacy fallback, but on
-        // WebGL2 (and other strict-pipeline backends) it's a no-op: the
-        // bake camera is never traversed by URP, the RT keeps its prior
-        // contents, and the captured atlas is empty/black. UniversalRenderPipeline.SingleCameraRequest
-        // (Unity 2022.2+) drives the full URP pipeline against the bake
-        // camera and writes into `destination` synchronously, so the
-        // following AsyncGPUReadback.Request sees a freshly-rendered frame.
-        // SupportsRenderRequest gates the call so non-URP / Built-in users
-        // still get the legacy code path.
+        private static void RenderLit(Camera cam, RenderTexture rt, GameObject rig, CaptureLighting lighting)
+        {
+            if (rig == null) { RenderBakeCamera(cam, rt); return; }
+
+            // The rig and its ambient light are on for this one shot, and
+            // your scene gets its own light back right after. The rig's
+            // lights are directional, and those shine on everything, however
+            // far away they stand: left on for the whole bake, they would
+            // light your level for as long as it takes.
+            var   mode      = RenderSettings.ambientMode;
+            Color color     = RenderSettings.ambientLight;
+            float intensity = RenderSettings.ambientIntensity;
+            RenderSettings.ambientMode      = AmbientMode.Flat;
+            RenderSettings.ambientLight     = new Color(0.5f, 0.5f, 0.5f, 1f);
+            RenderSettings.ambientIntensity = lighting.AmbientIntensity;
+            rig.SetActive(true);
+
+            RenderBakeCamera(cam, rt);
+
+            rig.SetActive(false);
+            RenderSettings.ambientIntensity = intensity;
+            RenderSettings.ambientLight     = color;
+            RenderSettings.ambientMode      = mode;
+        }
+
+        // UniversalRenderPipeline.SingleCameraRequest is URP's own way to
+        // render one camera outside its loop. It writes into `destination`
+        // right away, so the AsyncGPUReadback.Request after it sees the new
+        // picture. Everybody else gets Camera.Render(), and so does URP if it
+        // doesn't take the request: that works there as well, also on WebGL2.
         private static bool s_renderRequestUnsupportedLogged;
         private static void RenderBakeCamera(Camera cam, RenderTexture rt)
         {
@@ -533,7 +553,7 @@ namespace SpriteBaker
             if (!s_renderRequestUnsupportedLogged)
             {
                 s_renderRequestUnsupportedLogged = true;
-                Debug.LogWarning("[SpriteAtlasBaker] URP did not advertise SingleCameraRequest support; falling back to Camera.Render(). On WebGL2 this typically produces an empty atlas — confirm the Universal Render Pipeline asset is the active GraphicsSettings pipeline.");
+                Debug.LogWarning("[SpriteAtlasBaker] URP did not advertise SingleCameraRequest support; falling back to Camera.Render(). Is a Universal Render Pipeline asset active in the Graphics settings?");
             }
 #endif
             cam.Render();
@@ -636,15 +656,29 @@ namespace SpriteBaker
             }
         }
 
+        // Every pixel of a new atlas to transparent, in the texture's own
+        // memory. An array for SetPixels32 would be as big as the atlas
+        // (20 MB for eight sides at 128 px) and garbage one line later, just
+        // when the characters are about to appear.
+        private static void Clear(Texture2D atlas)
+        {
+            var pixels = atlas.GetPixelData<Color32>(0);
+            using var emptyRow = new NativeArray<Color32>(atlas.width, Allocator.Temp); // a new one is all zeros
+            for (int y = 0; y < atlas.height; y++)
+                NativeArray<Color32>.Copy(emptyRow, 0, pixels, y * atlas.width, atlas.width);
+        }
+
         // Drain every readback at the head of the queue that's already
         // done. Doesn't yield, doesn't WaitForCompletion — caller is
         // responsible for yielding between calls if it wants to give the
         // GPU more time to complete in-flight requests. WebGL safety:
         // never invokes WaitForCompletion, so the JS event loop never
-        // deadlocks against the GPU fence.
+        // deadlocks against the GPU fence. Copies row by row from the
+        // readback's memory into the texture's, without a managed buffer
+        // in between.
         private static void DrainReady(
             Queue<(int dstX, int dstY, AsyncGPUReadbackRequest req)> q,
-            Texture2D atlas, int px, Color32[] pixelBuffer)
+            Texture2D atlas, int px)
         {
             while (q.Count > 0 && q.Peek().req.done)
             {
@@ -652,8 +686,11 @@ namespace SpriteBaker
                 if (item.req.hasError) continue;
 
                 var data = item.req.GetData<Color32>();
-                data.CopyTo(pixelBuffer);
-                atlas.SetPixels32(item.dstX, item.dstY, px, px, pixelBuffer);
+                if (data.Length < px * px) continue;
+
+                var pixels = atlas.GetPixelData<Color32>(0);
+                for (int y = 0; y < px; y++)
+                    NativeArray<Color32>.Copy(data, y * px, pixels, (item.dstY + y) * atlas.width + item.dstX, px);
             }
         }
 
