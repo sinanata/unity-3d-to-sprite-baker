@@ -36,9 +36,8 @@ namespace SpriteBakerDemo
         const float CAMERA_FOV        = 45f;
 
         // Wheel + pinch write to a target distance; SmoothDamp eases live.
-        const float WHEEL_SENSITIVITY     = 12f;
-        const float WHEEL_NORMALIZE_DIV   = 100f;
-        const float WHEEL_NORMALIZE_CLAMP = 3f;
+        const float WHEEL_STEP            = 2f;   // distance units per notch
+        const float WHEEL_LIMIT           = 3f;   // most notches that one frame counts
         const float PINCH_SENSITIVITY     = 1f / 8f;
         const float ZOOM_SMOOTH_TIME      = 0.12f;
         const float MIN_ZOOM              = 6f;
@@ -334,12 +333,14 @@ namespace SpriteBakerDemo
         {
             var mouse = Mouse.current;
             if (mouse == null) return;
-            float raw = mouse.scroll.ReadValue().y;
-            if (Mathf.Abs(raw) < 0.001f) return;
-            float scroll = Mathf.Clamp(raw / WHEEL_NORMALIZE_DIV,
-                -WHEEL_NORMALIZE_CLAMP, WHEEL_NORMALIZE_CLAMP);
+            // One notch is 1 on every platform. That's the Input System's default
+            // (InputSettings.scrollDeltaBehavior); it used to be 120 on Windows.
+            // A trackpad sends parts of a notch in every frame, and some browsers
+            // a whole swipe at once, which is why there's a limit.
+            float notches = Mathf.Clamp(mouse.scroll.ReadValue().y, -WHEEL_LIMIT, WHEEL_LIMIT);
+            if (Mathf.Abs(notches) < 0.001f) return;
             _targetOrbitDistance = Mathf.Clamp(
-                _targetOrbitDistance - scroll * WHEEL_SENSITIVITY,
+                _targetOrbitDistance - notches * WHEEL_STEP,
                 MIN_ZOOM, MAX_ZOOM);
         }
 
